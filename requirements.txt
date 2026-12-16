@@ -1,0 +1,8 @@
+# Dependencias base del Nivel 2; fijaremos versiones tras validar Colab.
+pandas
+numpy
+matplotlib
+seaborn
+scikit-learn
+pytest
+python-dateutil
