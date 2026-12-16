@@ -53,6 +53,21 @@ def _make_alert(kind, technique, ip, window, threshold, evidence):
         "requires_human_validation": True, "status": "potential_activity",
     }
 
+def _parse_attack_label(value) -> bool:
+    if not pd.api.types.is_scalar(value) or pd.isna(value):
+        raise ValueError("Las etiquetas de ataque deben ser booleanas, 0/1 o true/false")
+    if pd.api.types.is_bool(value):
+        return bool(value)
+    if isinstance(value, str):
+        normalized = value.strip().lower()
+        if normalized in {"true", "1"}:
+            return True
+        if normalized in {"false", "0"}:
+            return False
+    if pd.api.types.is_number(value) and value in (0, 1):
+        return bool(value)
+    raise ValueError("Las etiquetas de ataque deben ser booleanas, 0/1 o true/false")
+
 def detect_auth_attacks(events: pd.DataFrame, config: DetectionConfig = DetectionConfig()) -> pd.DataFrame:
     """Detect patterns compatible with guessing, spraying and generic brute force.
 
@@ -97,10 +112,14 @@ def evaluate_alerts(alerts: pd.DataFrame, labeled_events: pd.DataFrame,
     """Approximate precision by source IP; not a substitute for analyst adjudication."""
     if label_column not in labeled_events or "source_ip" not in labeled_events:
         raise ValueError(f"Se requieren source_ip y {label_column}")
-    attack_ips = set(labeled_events.loc[labeled_events[label_column].astype(bool), "source_ip"].astype(str))
     if alerts.empty:
         return {"alerts": 0, "true_positive": 0, "false_positive": 0, "precision": 0.0}
-    tp = int(alerts.source_ip.astype(str).isin(attack_ips).sum())
-    fp = int(len(alerts) - tp)
-    return {"alerts": int(len(alerts)), "true_positive": tp,
-            "false_positive": fp, "precision": float(tp / len(alerts))}
+    attack_mask = labeled_events[label_column].map(_parse_attack_label)
+    labeled_ips = labeled_events["source_ip"].astype("string").str.strip()
+    attack_ips = set(labeled_ips[attack_mask].dropna())
+    alert_ips = alerts["source_ip"].astype("string").str.strip().dropna().unique()
+    alert_ips = [ip for ip in alert_ips if ip]
+    tp = int(sum(ip in attack_ips for ip in alert_ips))
+    fp = int(len(alert_ips) - tp)
+    return {"alerts": int(len(alert_ips)), "true_positive": tp,
+            "false_positive": fp, "precision": float(tp / len(alert_ips)) if alert_ips else 0.0}

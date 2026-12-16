@@ -39,3 +39,30 @@ def test_false_positive_metric():
     result = evaluate_alerts(alerts, labels)
     assert result["true_positive"] == 1 and result["false_positive"] == 1
     assert result["precision"] == 0.5
+
+def test_false_positive_metric_parses_string_labels():
+    alerts = pd.DataFrame({"source_ip": ["203.0.113.1", "203.0.113.2"]})
+    labels = pd.DataFrame({"source_ip": ["203.0.113.1", "203.0.113.2"], "is_attack": ["True", "False"]})
+    result = evaluate_alerts(alerts, labels)
+    assert result["true_positive"] == 1 and result["false_positive"] == 1
+    assert result["precision"] == 0.5
+
+def test_false_positive_metric_rejects_unknown_labels():
+    alerts = pd.DataFrame({"source_ip": ["203.0.113.1"]})
+    labels = pd.DataFrame({"source_ip": ["203.0.113.1"], "is_attack": ["unknown"]})
+    with pytest.raises(ValueError, match="etiquetas de ataque"):
+        evaluate_alerts(alerts, labels)
+
+def test_false_positive_metric_accepts_empty_alerts_without_schema():
+    labels = pd.DataFrame({"source_ip": ["203.0.113.1"], "is_attack": [True]})
+    assert evaluate_alerts(pd.DataFrame(), labels) == {
+        "alerts": 0, "true_positive": 0, "false_positive": 0, "precision": 0.0
+    }
+
+def test_false_positive_metric_strips_and_deduplicates_source_ips():
+    alerts = pd.DataFrame({"source_ip": ["203.0.113.1", "203.0.113.1", "203.0.113.2"]})
+    labels = pd.DataFrame({"source_ip": [" 203.0.113.1 "], "is_attack": [True]})
+    result = evaluate_alerts(alerts, labels)
+    assert result["alerts"] == 2
+    assert result["true_positive"] == 1 and result["false_positive"] == 1
+    assert result["precision"] == 0.5
