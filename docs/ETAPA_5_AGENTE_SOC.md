@@ -22,7 +22,7 @@ autorizadas, correlacione señales y prepare recomendaciones para un analista.
 |---|---|---|
 | 5.1 | Contratos y validación | Validado en laboratorio |
 | 5.2 | Herramientas locales de investigación | Validado en laboratorio |
-| 5.3 | Motor de triage determinista | Pendiente |
+| 5.3 | Motor de triage determinista | Validado en laboratorio |
 | 5.4 | Revisión humana y auditoría | Pendiente |
 | 5.5 | Golden dataset y evaluación integral | Pendiente |
 
