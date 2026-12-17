@@ -1,9 +1,60 @@
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 import pytest
 
+from generate_dataset import SCENARIO_COUNTS, generate_dataset
 from src.analytics.anomaly import (FEATURE_COLUMNS, RobustZDetector,
     deterministic_baseline, explain_window, extract_window_features, run_benchmark)
+
+def test_generated_dataset_is_coherent_reproducible_and_has_overlapping_classes(tmp_path):
+    first = generate_dataset(tmp_path / "first.csv")
+    second = generate_dataset(tmp_path / "second.csv")
+    pd.testing.assert_frame_equal(first, second)
+
+    assert len(first) >= 160
+    assert first["scenario"].value_counts().to_dict() == SCENARIO_COUNTS
+    assert first["is_anomaly"].value_counts().to_dict() == {0: 120, 1: 40}
+    assert "is_anomaly" not in FEATURE_COLUMNS
+    assert "scenario" not in FEATURE_COLUMNS
+
+    assert (first["event_count"] > 0).all()
+    assert (first["failed_count"] >= 0).all()
+    assert (first["failed_count"] <= first["event_count"]).all()
+    np.testing.assert_allclose(
+        first["failure_ratio"],
+        first["failed_count"] / first["event_count"],
+        atol=0.00005,
+        rtol=0,
+    )
+    for column in ("unique_users", "unique_destinations", "unique_event_types"):
+        assert (first[column] <= first["event_count"]).all()
+    assert first["event_ids"].map(lambda value: len(value.split(";"))).equals(
+        first["event_count"]
+    )
+    event_ids = [event_id for values in first["event_ids"] for event_id in values.split(";")]
+    assert len(event_ids) == len(set(event_ids))
+
+    normal = first[first["is_anomaly"] == 0]
+    anomaly = first[first["is_anomaly"] == 1]
+    for column in FEATURE_COLUMNS:
+        assert max(normal[column].min(), anomaly[column].min()) <= min(
+            normal[column].max(), anomaly[column].max()
+        ), f"{column} should have overlapping class ranges"
+
+def test_checked_in_dataset_matches_generator_and_benchmark_contract(tmp_path):
+    dataset_path = Path(__file__).parents[1] / "evals" / "datasets" / "soc_anomaly_synthetic_v1.csv"
+    checked_in = pd.read_csv(dataset_path)
+    generated = generate_dataset(tmp_path / "regenerated.csv")
+    pd.testing.assert_frame_equal(checked_in, generated)
+
+    report = run_benchmark(checked_in)
+    assert set(report["feature_columns"]) == set(FEATURE_COLUMNS)
+    assert "is_anomaly" not in report["feature_columns"]
+    assert set(report["results"]) == {
+        "deterministic_baseline", "isolation_forest", "robust_z"
+    }
 
 
 def test_extract_window_features_preserves_event_ids_and_aggregates():
