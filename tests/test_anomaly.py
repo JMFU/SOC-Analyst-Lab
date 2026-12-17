@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 
 import numpy as np
@@ -5,6 +6,7 @@ import pandas as pd
 import pytest
 
 from generate_dataset import SCENARIO_COUNTS, generate_dataset
+from run_anomaly_benchmark import build_benchmark_report
 from src.analytics.anomaly import (FEATURE_COLUMNS, RobustZDetector,
     deterministic_baseline, explain_window, extract_window_features, run_benchmark)
 
@@ -43,7 +45,7 @@ def test_generated_dataset_is_coherent_reproducible_and_has_overlapping_classes(
             normal[column].max(), anomaly[column].max()
         ), f"{column} should have overlapping class ranges"
 
-def test_checked_in_dataset_matches_generator_and_benchmark_contract(tmp_path):
+def test_checked_in_dataset_and_benchmark_artifact_are_reproducible(tmp_path):
     dataset_path = Path(__file__).parents[1] / "evals" / "datasets" / "soc_anomaly_synthetic_v1.csv"
     checked_in = pd.read_csv(dataset_path)
     generated = generate_dataset(tmp_path / "regenerated.csv")
@@ -55,6 +57,9 @@ def test_checked_in_dataset_matches_generator_and_benchmark_contract(tmp_path):
     assert set(report["results"]) == {
         "deterministic_baseline", "isolation_forest", "robust_z"
     }
+    artifact_path = dataset_path.parents[1] / "results" / "anomaly_benchmark_v1.json"
+    artifact = json.loads(artifact_path.read_text(encoding="utf-8"))
+    assert artifact == build_benchmark_report(dataset_path)
 
 
 def test_extract_window_features_preserves_event_ids_and_aggregates():

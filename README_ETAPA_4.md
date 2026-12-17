@@ -17,9 +17,10 @@ Después, desde la raíz del repositorio:
 ```bash
 python -m pip install -r requirements.txt
 python generate_dataset.py
+python run_anomaly_benchmark.py
 python -m pytest -q
 ```
 
-El paquete no cambia `requirements.txt`: pandas, numpy y scikit-learn ya están declarados. No requiere conexión a Wazuh ni credenciales.
+El paquete no cambia `requirements.txt`: pandas, numpy y scikit-learn ya están declarados. El reporte queda en `evals/results/anomaly_benchmark_v1.json`. No requiere conexión a Wazuh ni credenciales.
 
 El dataset usa 160 ventanas y una prevalencia experimental fija del 25% (no representa la prevalencia real de un SOC). Incluye actividad normal alta y anomalías sutiles/evidentes con rangos de features superpuestos. `docs/ETAPA_4_ML_ANOMALIAS.md` documenta las relaciones aritméticas y resultados reproducibles del benchmark; el baseline puede superar a los métodos ML.

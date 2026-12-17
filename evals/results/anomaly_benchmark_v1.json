@@ -1,0 +1,91 @@
+{
+  "benchmark": {
+    "contamination": 0.1,
+    "feature_columns": [
+      "event_count",
+      "failed_count",
+      "unique_users",
+      "unique_destinations",
+      "unique_event_types",
+      "failure_ratio",
+      "severity_max"
+    ],
+    "isolation_forest_estimators": 200,
+    "label_column": "is_anomaly",
+    "random_state": 42,
+    "robust_z_threshold": 3.5,
+    "test_rows": 48,
+    "test_size": 0.3,
+    "train_normal_rows": 84,
+    "train_rows": 112
+  },
+  "dataset": {
+    "class_counts": {
+      "anomaly": 40,
+      "normal": 120
+    },
+    "experimental_anomaly_prevalence": 0.25,
+    "path": "soc_anomaly_synthetic_v1.csv",
+    "rows": 160,
+    "scenario_counts": {
+      "anomaly_evident": 16,
+      "anomaly_subtle": 24,
+      "normal_high_activity": 40,
+      "normal_routine": 80
+    },
+    "sha256": "52f7fce81b6d4958a3c1149bcf334a6f8fed2e6e1fe427238ea13dd8569975ec"
+  },
+  "environment": {
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "python": "3.12.3",
+    "scikit_learn": "1.10.0"
+  },
+  "results": {
+    "deterministic_baseline": {
+      "confusion_matrix": [
+        [
+          30,
+          6
+        ],
+        [
+          1,
+          11
+        ]
+      ],
+      "f1": 0.7586206896551724,
+      "precision": 0.6470588235294118,
+      "recall": 0.9166666666666666
+    },
+    "isolation_forest": {
+      "confusion_matrix": [
+        [
+          32,
+          4
+        ],
+        [
+          3,
+          9
+        ]
+      ],
+      "f1": 0.72,
+      "precision": 0.6923076923076923,
+      "recall": 0.75
+    },
+    "robust_z": {
+      "confusion_matrix": [
+        [
+          35,
+          1
+        ],
+        [
+          5,
+          7
+        ]
+      ],
+      "f1": 0.7,
+      "precision": 0.875,
+      "recall": 0.5833333333333334
+    }
+  }
+}

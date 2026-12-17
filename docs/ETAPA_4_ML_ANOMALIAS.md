@@ -40,7 +40,9 @@ Se usa partición estratificada 70/30 con semilla fija. El conjunto de prueba no
 
 ### Benchmark reproducible del dataset v1
 
-Configuración: 160 filas; partición estratificada 70/30 (`random_state=42`), 112 entrenamiento y 48 prueba (36 normales, 12 anomalías); Isolation Forest con 200 árboles y `contamination=0.10`. Ambos métodos estadísticos se ajustan solo con las 84 ventanas normales del conjunto de entrenamiento. El entorno de referencia fue Python 3.12, NumPy 2.5.5, pandas 3.1.2 y scikit-learn 1.10.0. Resultados calculados con el código actual:
+El resultado íntegro, con configuración, versiones del entorno y SHA-256 del dataset, está versionado en [`evals/results/anomaly_benchmark_v1.json`](../evals/results/anomaly_benchmark_v1.json).
+
+Configuración: 160 filas; partición estratificada 70/30 (`random_state=42`), 112 entrenamiento y 48 prueba (36 normales, 12 anomalías); Isolation Forest con 200 árboles y `contamination=0.10`. Ambos métodos estadísticos se ajustan solo con las 84 ventanas normales del conjunto de entrenamiento. El entorno de referencia fue Python 3.12, NumPy 2.5.5, pandas 3.1.2 y scikit-learn 1.10.0. Resultados:
 
 | Método | Matriz [ [TN, FP], [FN, TP] ] | Precision | Recall | F1 |
 |---|---:|---:|---:|---:|
@@ -64,10 +66,11 @@ Desde la raíz del repositorio:
 ```bash
 python -m pip install -r requirements.txt
 python generate_dataset.py
+python run_anomaly_benchmark.py
 python -m pytest -q
 ```
 
-En Colab, ejecutar el notebook. Registrar commit, versiones, semilla, número de filas y salida íntegra del benchmark.
+El script regenera `evals/results/anomaly_benchmark_v1.json` y registra el SHA-256 del dataset utilizado para mantener trazabilidad. En Colab, ejecutar el notebook o el mismo script desde la raíz del repositorio.
 
 ## Criterios de aceptación
 - [ ] Dataset con al menos 50 ventanas, ambas clases y procedencia sintética documentada.
