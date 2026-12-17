@@ -20,8 +20,8 @@ autorizadas, correlacione señales y prepare recomendaciones para un analista.
 
 | Sprint | Alcance | Estado |
 |---|---|---|
-| 5.1 | Contratos y validación | Implementación preparada; pruebas pendientes |
-| 5.2 | Herramientas locales de investigación | Pendiente |
+| 5.1 | Contratos y validación | Validado en laboratorio |
+| 5.2 | Herramientas locales de investigación | Validado en laboratorio |
 | 5.3 | Motor de triage determinista | Pendiente |
 | 5.4 | Revisión humana y auditoría | Pendiente |
 | 5.5 | Golden dataset y evaluación integral | Pendiente |
@@ -30,4 +30,4 @@ autorizadas, correlacione señales y prepare recomendaciones para un analista.
 
 No declarar completada la Etapa 5 hasta ejecutar la suite completa, evaluar
 el golden dataset y verificar que no existe ninguna capacidad de respuesta
-activa. El cierre del Sprint 5.1 no implica validación de producción.
+activa. El cierre de un sprint no implica validación de producción.
