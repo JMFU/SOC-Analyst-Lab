@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "purpose": "Synthetic adversarial regression cases; not an independent detection benchmark.",
+  "case_fields": [
+    "case_id",
+    "events",
+    "correlations",
+    "anomalies",
+    "expected_invariants"
+  ],
+  "labeling": {
+    "ground_truth_source": "synthetic",
+    "independent_adjudication": false,
+    "warning": "Do not report precision/recall as operational detection performance."
+  }
+}
