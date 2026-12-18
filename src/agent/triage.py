@@ -97,6 +97,8 @@ def triage_case(case: Any, *, correlations: Any = None, anomalies: Any = None) -
     for record in correlation_records:
         ids = _event_id_list(record) & valid_ids
         kind = record.get("correlation")
+        if kind is not None and not isinstance(kind, str):
+            raise TriageInputError("correlation debe ser una cadena")
         if kind not in {"failures_then_success", "single_source_multi_host"}:
             continue
         if not ids:

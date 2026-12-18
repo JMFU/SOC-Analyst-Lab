@@ -55,6 +55,24 @@ def test_valid_input_is_accepted_and_preserves_extra_fields():
     assert result["events"][0]["full_log"] == "untrusted event text"
     assert payload["events"][0]["event_id"] == "evt-001"
 
+def test_input_normalizes_event_identity_and_fields_for_lookup():
+    payload = valid_input()
+    payload["events"][0].update({
+        "event_id": " evt-001 ",
+        "timestamp": " 2026-12-17T10:00:00Z ",
+        "source": " wazuh ",
+        "event_type": " authentication ",
+        "outcome": " failed ",
+    })
+    result = validate_case_input(payload)
+    event = result["events"][0]
+    assert event["event_id"] == "evt-001"
+    assert event["timestamp"] == "2026-12-17T10:00:00Z"
+    assert event["source"] == "wazuh"
+    assert event["event_type"] == "authentication"
+    assert event["outcome"] == "failed"
+    assert payload["events"][0]["event_id"] == " evt-001 "
+
 
 def test_input_rejects_missing_case_id():
     payload = valid_input()

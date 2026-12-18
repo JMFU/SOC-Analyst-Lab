@@ -104,6 +104,10 @@ def test_malformed_record_rejected():
     with pytest.raises(TriageInputError):
         triage_case(case(), anomalies=[None])
 
+def test_non_string_correlation_type_rejected():
+    with pytest.raises(TriageInputError, match="correlation debe ser una cadena"):
+        triage_case(case(), correlations=[{"correlation": [], "event_ids": ["evt-1"]}])
+
 
 def test_evidence_is_subset_of_case_ids():
     report = triage_case(case(), correlations=auth_correlation(["evt-1", "evt-2", "foreign"]))

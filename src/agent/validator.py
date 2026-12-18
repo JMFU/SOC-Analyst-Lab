@@ -83,12 +83,18 @@ def validate_case_input(payload: Any) -> dict:
             raise ContractValidationError(f"event_id duplicado: {event_id}")
         seen_ids.add(event_id)
 
-        _validate_timestamp(event["timestamp"], f"events[{index}].timestamp")
+        timestamp = event["timestamp"]
+        _validate_timestamp(timestamp, f"events[{index}].timestamp")
+        validated_event = dict(event)
+        validated_event["event_id"] = event_id
+        validated_event["timestamp"] = timestamp.strip()
         for field in ("source", "event_type", "outcome"):
-            _require_nonempty_string(event[field], f"events[{index}].{field}")
+            validated_event[field] = _require_nonempty_string(
+                event[field], f"events[{index}].{field}"
+            )
 
         # Copia para no alterar el objeto entregado por el llamador.
-        validated_events.append(dict(event))
+        validated_events.append(validated_event)
 
     result = dict(data)
     result["case_id"] = case_id
